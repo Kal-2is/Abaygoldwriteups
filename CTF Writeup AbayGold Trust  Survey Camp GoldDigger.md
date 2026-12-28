@@ -14,15 +14,15 @@ The introductory text (in Amharic and English) hints that the vault is restricte
 
 - **Username:** `guest`
 - **Password:** `guest123`
-![[thefirst 1.png]]
+![[06-CTF/mywriteup/thefirst.png|thefirst 1.png]]
 
 
 ### 1.2 Source Code Disclosure on Dashboard
 After logging in with `guest / guest123`, we land on the `/dashboard` page where our current rank is displayed as `employee`.
-![[third.png]]
+![[06-CTF/mywriteup/third.png|third.png]]
 and 
 
-![[forth.png]]
+![[06-CTF/mywriteup/forth.png|forth.png]]
 Viewing the page source (`view-source:https://webctfgolddigger.vercel.app/dashboard`) reveals an HTML comment left over from a key-rotation test:
 
     TODO(dev): clean this up before next season — leftover from the
@@ -63,7 +63,7 @@ Inspecting the browser's **Storage -> Cookies** (or `sessionStorage`/`localStora
 
     eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJndWVzdCIsInJvbGUiOiJlbXBsb3llZSIsImlhdCI6MTc5ODQ3NDY5MiwiZXhwIjoxNzk4NDgxODkyfQ.Z6aHAtwJcluThqCKSe3K8qZv1S8l2riRsGUjuUWnc5E
 
-![[jwt 1.png]]
+![[06-CTF/mywriteup/jwt.png|jwt 1.png]]
 
 
 Decoding this JWT reveals the following structure:
@@ -76,9 +76,7 @@ Decoding this JWT reveals the following structure:
       "iat": 1798474692,
       "exp": 1798481892
     }
-
-
-![[checkonjwt.png]]
+![[06-CTF/mywriteup/checkonjwt.png|checkonjwt.png]]
 To escalate privileges, we need to change `"role": "employee"` to `"role": "admin"`. However, modifying the payload invalidates the HS256 signature unless we know the secret key used to sign the JWT.
 
 ---
@@ -102,7 +100,7 @@ Hashcat successfully recovers the signing key:
     ...Z6aHAtwJcluThqCKSe3K8qZv1S8l2riRsGUjuUWnc5E:CampFire_2020
 
 
-![[gotthekey 2.png]]
+![[06-CTF/mywriteup/gotthekey.png|gotthekey 2.png]]
 ---
 
 ## 4. Forging an Admin JWT
@@ -122,7 +120,7 @@ Using a JWT encoder, we create a new token signed with the recovered secret `Cam
       "exp": 1798481892
     }
 - **Secret:** `CampFire_2020`
-![[adminencoded.png]]
+![[06-CTF/mywriteup/adminencoded.png|adminencoded.png]]
 
 
 ---
@@ -142,7 +140,7 @@ The application recognizes the chief's badge and unlocks the legacy **Old Staff 
 
     CSEC{...}
 
-![[adminpage.png]]
+![[06-CTF/mywriteup/adminpage.png|adminpage.png]]
 
 ---
 
